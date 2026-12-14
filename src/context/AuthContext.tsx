@@ -25,6 +25,7 @@ type AuthContextType = {
   loading: boolean;
   isDemo: boolean;
   enterDemo: () => void;
+  exitDemo: () => void;
   refreshProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 };
@@ -37,6 +38,7 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   isDemo: false,
   enterDemo: () => {},
+  exitDemo: () => {},
   refreshProfile: async () => {},
   signOut: async () => {},
 });
@@ -57,11 +59,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isDemo, setIsDemo] = useState(false);
+  // Modo Demo activo por defecto; solo se desactiva si el usuario inicia sesión real
+  // o pulsa Salir (bandera '0').
+  const [isDemo, setIsDemo] = useState(() => localStorage.getItem('reusapp-demo') !== '0');
 
   // Modo demo persistente entre recargas
   useEffect(() => {
-    if (localStorage.getItem('reusapp-demo') === '1') {
+    if (localStorage.getItem('reusapp-demo') !== '0') {
       setIsDemo(true);
       setProfile(DEMO_PROFILE);
     }
@@ -117,8 +121,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setProfile(DEMO_PROFILE);
   }, []);
 
+  // Salir del demo para usar una cuenta real
+  const exitDemo = useCallback(() => {
+    localStorage.setItem('reusapp-demo', '0');
+    setIsDemo(false);
+  }, []);
+
   const signOut = useCallback(async () => {
-    localStorage.removeItem('reusapp-demo');
+    localStorage.setItem('reusapp-demo', '0');
     setIsDemo(false);
     setProfile(null);
     await supabase.auth.signOut();
@@ -137,6 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         isDemo,
         enterDemo,
+        exitDemo,
         refreshProfile,
         signOut,
       }}

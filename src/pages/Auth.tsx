@@ -7,7 +7,7 @@ import type { Page } from '@/components/Header';
 type Props = { onNavigate: (p: Page) => void };
 
 export default function Auth({ onNavigate }: Props) {
-  const { refreshProfile, enterDemo } = useAuth();
+  const { refreshProfile, enterDemo, exitDemo } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>('signup');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,6 +19,8 @@ export default function Auth({ onNavigate }: Props) {
     e.preventDefault();
     setError(null);
     setLoading(true);
+    // Al usar una cuenta real se abandona el Modo Demo
+    exitDemo();
 
     if (mode === 'signup') {
       const { error: err } = await supabase.auth.signUp({

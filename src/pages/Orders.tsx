@@ -15,7 +15,7 @@ import type { Page } from '@/components/Header';
 type Props = { onNavigate: (p: Page) => void };
 
 export default function Orders({ onNavigate }: Props) {
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, isDemo } = useAuth();
   const { role } = useDemo();
   const [orders, setOrders] = useState<Order[]>([]);
   const [events, setEvents] = useState<Record<string, OrderEvent[]>>({});
@@ -46,9 +46,9 @@ export default function Orders({ onNavigate }: Props) {
   }, []);
 
   useEffect(() => {
-    if (!user) { setLoading(false); return; }
+    if (!user || isDemo) { setLoading(false); return; }
     load();
-  }, [user, load]);
+  }, [user, isDemo, load]);
 
   if (!user) {
     return (
@@ -57,6 +57,21 @@ export default function Orders({ onNavigate }: Props) {
           <h1 className="font-sora text-2xl font-bold text-ink dark:text-brand-50">Inicia sesión para ver tus pedidos</h1>
           <button onClick={() => onNavigate('auth')} className="btn-primary mt-5 w-full">Crear cuenta o entrar</button>
         </div>
+      </div>
+    );
+  }
+
+  // En Modo Demo esta pantalla muestra los pedidos simulados de "Seguimiento"
+  if (isDemo) {
+    return (
+      <div className="section py-8 sm:py-12">
+        <h1 className="font-sora text-3xl font-bold text-ink dark:text-brand-50">Mi pedido</h1>
+        <p className="mt-2 text-muted dark:text-brand-200">
+          Estás en Modo Demo: estos pedidos son de ejemplo. Sigue el recorrido en la pantalla de Seguimiento.
+        </p>
+        <button onClick={() => onNavigate('tracking')} className="btn-primary mt-6">
+          Ver seguimiento de pedidos de ejemplo
+        </button>
       </div>
     );
   }

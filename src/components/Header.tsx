@@ -12,7 +12,7 @@ type Props = {
 };
 
 export default function Header({ current, onNavigate }: Props) {
-  const { user, profile, isDemo, enterDemo, signOut } = useAuth();
+  const { user, profile, isDemo, enterDemo, exitDemo, signOut } = useAuth();
   const { theme, toggle } = useTheme();
   const { role, setRole } = useDemo();
   const [open, setOpen] = useState(false);
@@ -69,11 +69,20 @@ export default function Header({ current, onNavigate }: Props) {
           <button onClick={toggle} className="btn-ghost !px-2.5" aria-label="Cambiar tema">
             {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
           </button>
-          {user ? (
+          {isDemo ? (
+            <>
+              <span className="flex items-center gap-1.5 text-sm text-muted dark:text-brand-200">
+                <UserCircle className="h-4 w-4" /> Usuario Demo
+              </span>
+              <button onClick={() => { exitDemo(); go('auth'); }} className="btn-outline !py-2">
+                Crear cuenta o entrar
+              </button>
+            </>
+          ) : user ? (
             <>
               <span className="flex items-center gap-1.5 text-sm text-muted dark:text-brand-200">
                 <UserCircle className="h-4 w-4" />
-                {isDemo ? 'Usuario Demo' : profile?.full_name || 'Cuenta'}
+                {profile?.full_name || 'Cuenta'}
                 {sellerVerified && (
                   <span className="inline-flex items-center gap-0.5 rounded-full bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold text-brand-700 dark:bg-brand-700 dark:text-lime-accent" title="Vendedor Verificado">
                     <BadgeCheck className="h-3 w-3" /> V
@@ -170,7 +179,11 @@ export default function Header({ current, onNavigate }: Props) {
               {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
               {theme === 'light' ? 'Oscuro' : 'Claro'}
             </button>
-            {user ? (
+            {isDemo ? (
+              <button onClick={() => { exitDemo(); go('auth'); }} className="btn-outline flex-1">
+                Crear cuenta o entrar
+              </button>
+            ) : user ? (
               <button onClick={signOut} className="btn-outline flex-1">
                 <LogOut className="h-4 w-4" /> Salir
               </button>
